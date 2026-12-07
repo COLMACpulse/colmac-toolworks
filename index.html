@@ -606,11 +606,13 @@ const card = p => `<div class="card" style="--a:${p.a}" data-spot="${slug(p.name
       <span class="cacts">${p.demo?`<button type="button" class="try" style="--a:${p.a}" data-demo="${p.demo}" data-name="${p.name}">Try it live →</button>`:''}<a class="buy" style="--a:${p.a}" ${buyAttrs(p.buy)}>${p.buy?'Get it →':'Link pending'}</a></span></div></div>`;
 
 /* LAUNCH SET: visible SKUs. Held products stay in the arrays but are filtered out of render. Add a slug here to surface a held product. */
-const LIVE = new Set(['batch-prep','repo-alignment','true-diff','truthsource','character-capsule-builder','script-surgeon','authorprint','launchbay','sovereign-evidence-engine','geeks']);
-const liveEngines   = ENGINES.filter(p=>LIVE.has(slug(p.name)));
-const liveScopes    = SCOPES.filter(p=>LIVE.has(slug(p.name)));
-const liveViridence = VIRIDENCE.filter(p=>LIVE.has(slug(p.name)));
-const liveFilm      = FILM.filter(p=>LIVE.has(slug(p.name)));
+/* Every product with a checkout link shows, grouped the same way as the full list below. */
+const byName = n => [...ENGINES,...SCOPES,...FILM].find(p=>p.name===n);
+const pick = names => names.map(byName).filter(p=>p&&p.buy);
+const liveEngines   = [byName("FILE ENGINES PACK"), {...PACK, a:"#f0b75f"}, byName("MAG PACK"), ...ENGINES, byName("MAG DUMP"), byName("MAG FINDER")].filter(p=>p&&p.buy);
+const liveScopes    = [...SCOPES, byName("PIPEMIND")].filter(p=>p&&p.buy);
+const liveViridence = VIRIDENCE.filter(p=>p.buy);
+const liveFilm      = [{...FILMPACK, a:"#e0a33a"}, ...pick(["StoryForge","Character Capsule Builder","Writer's Room","SignalScript","Script Surgeon","AUTHORPRINT"])].filter(p=>p&&p.buy);
 document.getElementById('engine-grid').innerHTML = liveEngines.map(card).join('');
 document.getElementById('scope-grid').innerHTML  = liveScopes.map(card).join('');
 document.getElementById('viridence-grid').innerHTML = liveViridence.map(card).join('');
