@@ -140,5 +140,22 @@ footer a{color:var(--ink)}
   HOLDFIRM is a COLMACpulse tool from Range Art and Design LLC. &copy; 2026 Range Art and Design LLC<br>
   <a href="https://colmacpulse.github.io/HOLDFIRM/privacy.html">Privacy</a> · <a href="https://colmacpulse.github.io/HOLDFIRM/terms.html">Terms</a> · <a href="https://colmacpulse.github.io/HOLDFIRM/refunds.html">Refunds</a> · <a href="mailto:hello@colmacpulse.com">hello@colmacpulse.com</a>
 </div></footer>
+<script>
+/* Affiliate links: holdfirm.html?ref=name. Kept 60 days on this device, last link wins.
+   Buy buttons carry it to Stripe as client_reference_id=aff_name; the app link carries ?ref=name. */
+(function(){
+  var K='hf_ref', DAYS=60, ref=null;
+  try{
+    var q=new URLSearchParams(location.search).get('ref');
+    q=q?q.toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,40):'';
+    if(q)localStorage.setItem(K,JSON.stringify({r:q,t:Date.now()}));
+    var v=JSON.parse(localStorage.getItem(K)||'null');
+    if(v&&v.r&&Date.now()-v.t<DAYS*864e5)ref=v.r;else localStorage.removeItem(K);
+  }catch(e){}
+  if(!ref)return;
+  document.querySelectorAll('a[href^="https://buy.stripe.com/"]').forEach(function(a){var u=new URL(a.href);u.searchParams.set('client_reference_id','aff_'+ref);a.href=u.toString();});
+  document.querySelectorAll('a[href^="https://colmacpulse.github.io/HOLDFIRM/"]').forEach(function(a){var u=new URL(a.href);if(u.pathname==='/HOLDFIRM/'){u.searchParams.set('ref',ref);a.href=u.toString();}});
+})();
+</script>
 </body>
 </html>
