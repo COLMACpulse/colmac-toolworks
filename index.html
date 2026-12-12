@@ -245,7 +245,7 @@
 <header class="hdr">
   <div class="hbar">
     <div class="logo"><span class="glyph"></span>COLMAC<span style="color:var(--dim)">PULSE</span></div>
-    <nav class="nav"><a href="#tools">Tools</a><a href="#work">Work</a><a href="#approach">Approach</a><a href="#tools">Buy</a></nav>
+    <nav class="nav"><a href="#tools">Tools</a><a href="#approach">Approach</a><a href="#tools">Buy</a></nav>
   </div>
 </header>
 
@@ -372,20 +372,12 @@ no activation, no phoning home.</p></div>
 
   </section>
 
-  <section class="sec" id="work">
-    <div class="sechead">
-      <h2>Work</h2>
-      <span class="kicker">Shipped · building · coming</span>
-    </div>
-    <p class="lead-copy">The tools are the part you can buy today. They come out of a bigger body of work. Here's what's shipped, what's in progress, and what's on the way.</p>
-    <div class="projects" id="project-list"></div>
-  </section>
-
   <section class="sec" id="approach">
     <div class="sechead">
       <h2>How it's built</h2>
       <span class="kicker">The whole philosophy</span>
     </div>
+    <p class="lead-copy">Every tool here is a hardened piece of COLMACpulse, an offline-first system for capturing, organizing, and building without the cloud, spun out to stand on its own.</p>
     <div class="princ">
       <div class="p"><div class="pk">One file</div><h4>The whole tool is a single file.</h4><p>Open it in a browser and it runs. Nothing to install, no setup, no dependencies to break six months from now.</p></div>
       <div class="p"><div class="pk">Offline</div><h4>It works with the internet off.</h4><p>Your data is read and processed on your machine and never sent anywhere. No servers, no accounts, no quiet uploads.</p></div>
@@ -650,7 +642,7 @@ const pcard = p => {
     <div class="pbody"><span class="pstatus" style="--ps:${p.ps}">${p.status}</span>
       <h4>${p.name}</h4><p class="pdesc">${p.blurb}</p></div>${link}</div>`;
 };
-document.getElementById('project-list').innerHTML = PROJECTS.map(pcard).join('');
+/* Work section removed from the page. PROJECTS kept above for later use. */
 const pkn=document.getElementById('pack-name');
 if(pkn){pkn.textContent = PACK.name;
 document.getElementById('pack-sub').textContent  = PACK.sub;
