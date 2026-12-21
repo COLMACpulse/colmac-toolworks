@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HOLDFIRM vs Habitica · a quieter Habitica alternative</title>
+<meta name="description" content="Habitica turns habits into an RPG. HOLDFIRM does the opposite: no points, no avatar, no streaks. Just an honest record of held and missed days. Free to start.">
+<link rel="canonical" href="https://colmacpulse.com/holdfirm-vs-habitica.html">
+<meta property="og:title" content="HOLDFIRM vs Habitica · a quieter Habitica alternative">
+<meta property="og:description" content="Habitica turns habits into an RPG. HOLDFIRM does the opposite: no points, no avatar, no streaks. Just an honest record of held and missed days. Free to start.">
+<meta property="og:image" content="https://colmacpulse.com/holdfirm-screen.jpg">
+<meta property="og:url" content="https://colmacpulse.com/holdfirm-vs-habitica.html">
+<meta property="og:type" content="article">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="https://colmacpulse.github.io/HOLDFIRM/icon-192.png">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Can I use HOLDFIRM and Habitica together?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Some people keep their to-do list in Habitica and use HOLDFIRM for the one commitment they want an honest record of."}}, {"@type": "Question", "name": "Can I import my Habitica data?", "acceptedAnswer": {"@type": "Answer", "text": "No. HOLDFIRM starts fresh with the commitment you declare."}}, {"@type": "Question", "name": "Is HOLDFIRM free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, for one active commitment with the full ledger, export and verify. Paid plans add unlimited commitments, the timing instruments and voice control."}}, {"@type": "Question", "name": "Do I need an account?", "acceptedAnswer": {"@type": "Answer", "text": "No. HOLDFIRM runs on your device. No sign-up, no cloud."}}]}</script>
+<style>
+:root{--bg:#06090c;--panel:#0c1218;--line:#18222b;--ink:#e9f1f6;--dim:#7d929e;--gold:#caa24a;--blue:#4d9bff;
+--mono:'SF Mono','JetBrains Mono',Menlo,Consolas,'Liberation Mono',monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--mono);line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:1040px;margin:0 auto;padding:0 22px}
+header{border-bottom:1px solid var(--line)}
+header .wrap{display:flex;justify-content:space-between;align-items:center;height:62px}
+.logo{font-weight:700;letter-spacing:.2em;font-size:13px;text-decoration:none}
+.logo span{color:var(--dim)}
+nav a{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);text-decoration:none;margin-left:22px}
+nav a:hover{color:var(--ink)}
+.hero{text-align:center;padding:70px 0 40px}
+.eyebrow{font-size:12px;letter-spacing:.4em;text-transform:uppercase;color:var(--dim)}
+h1{font-size:clamp(34px,6vw,70px);line-height:1.05;margin:22px auto 0;max-width:16ch;letter-spacing:-.015em}
+.hero p{max-width:60ch;margin:22px auto 0;color:#b9c7d0;font-size:16px}
+.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:32px}
+.btn{display:inline-block;font-size:13px;letter-spacing:.1em;text-transform:uppercase;border-radius:7px;padding:14px 22px;border:1px solid var(--line);text-decoration:none;transition:border-color .15s,color .15s}
+.btn:hover{border-color:var(--ink)}
+.btn.gold{border-color:var(--gold);color:var(--gold)}
+.btn.gold:hover{background:var(--gold);color:#06090c}
+.shot{margin:46px auto 0;max-width:960px;border:1px solid var(--line);border-radius:10px;overflow:hidden;box-shadow:0 20px 60px #000a}
+.shot img{display:block;width:100%;height:auto}
+section{padding:64px 0;border-top:1px solid var(--line)}
+h2{font-size:15px;letter-spacing:.24em;text-transform:uppercase;margin:0 0 26px}
+.doctrine{font-size:clamp(18px,2.4vw,24px);line-height:1.5;max-width:46ch;margin:0;color:#dfe8ee}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.cell{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px}
+.cell h3{font-size:14px;letter-spacing:.08em;margin:0 0 8px}
+.cell p{margin:0;color:#aebcc6;font-size:14px}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.plan{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:24px;display:flex;flex-direction:column}
+.plan.best{border-color:var(--gold)}
+.plan .name{font-size:13px;letter-spacing:.24em;color:var(--dim)}
+.plan.best .name{color:var(--gold)}
+.plan .price{font-size:34px;font-weight:700;margin:10px 0 2px}
+.plan .per{color:var(--dim);font-size:13px;min-height:1.6em}
+.plan ul{padding-left:18px;margin:16px 0 22px;color:#b9c7d0;font-size:14px;flex:1}
+.plan li{margin:4px 0}
+.plan .btn{text-align:center}
+.note{color:var(--dim);font-size:13px;margin-top:18px;max-width:80ch}
+ol.steps{padding-left:20px;color:#b9c7d0;max-width:70ch}
+ol.steps li{margin:8px 0}
+footer{border-top:1px solid var(--line);padding:30px 0 50px;color:var(--dim);font-size:13px}
+footer a{color:var(--ink)}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a class="logo" href="/">COLMAC<span>PULSE</span></a><nav><a href="/holdfirm.html">HOLDFIRM</a><a href="/holdfirm.html#plans">Plans</a><a href="/">All tools</a></nav></div></header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">A Habitica alternative</div>
+    <h1>HOLDFIRM vs Habitica.</h1>
+    <p>Habitica turns your habits into a role-playing game, with an avatar, gold, gear and quests. Lots of people love it. If the game stopped working for you, HOLDFIRM goes the other way: no points, no rewards, no streaks. You mark each day held or missed, and the record stays straight.</p>
+    <div class="cta">
+      <a class="btn gold" href="https://colmacpulse.github.io/HOLDFIRM/" target="_blank" rel="noopener">Open HOLDFIRM free</a>
+      <a class="btn" href="/holdfirm.html#plans">See plans</a>
+    </div>
+  </div>
+  <div class="shot"><img src="holdfirm-screen.jpg" alt="HOLDFIRM mission page with Held, Missed, Rest and Note buttons" width="1366" height="900" fetchpriority="high"></div>
+</div>
+
+<section><div class="wrap">
+  <h2>Side by side</h2>
+  <div class="grid">
+    <div class="cell"><h3>How it motivates</h3><p><b>Habitica:</b> game rewards. Checking off tasks levels up an avatar and unlocks gear, pets and quests.<br><b>HOLDFIRM:</b> it doesn't try to. It records whether you did what you said you would do.</p></div>
+    <div class="cell"><h3>A missed day</h3><p><b>Habitica:</b> missed dailies cost your avatar health.<br><b>HOLDFIRM:</b> it is one locked line in the ledger. Nothing resets, nothing is punished.</p></div>
+    <div class="cell"><h3>Your data</h3><p><b>Habitica:</b> you sign up for an account, and parties and guilds are social.<br><b>HOLDFIRM:</b> no account. Your record stays on your device and works offline.</p></div>
+    <div class="cell"><h3>Price</h3><p><b>Habitica:</b> free, with an optional subscription that adds extras.<br><b>HOLDFIRM:</b> free for one commitment; $1.99 a month, $19.99 a year, or $29.99 once to own it.</p></div>
+    <div class="cell"><h3>Proof</h3><p><b>Habitica:</b> built for play, not for proof.<br><b>HOLDFIRM:</b> every mark is chained to the one before it. Export the record and verify that nothing was changed.</p></div>
+    <div class="cell"><h3>Best for</h3><p><b>Habitica:</b> people who stay on track when it feels like a game.<br><b>HOLDFIRM:</b> people who are tired of the game and want a plain, honest record.</p></div>
+  </div>
+</div></section>
+<section><div class="wrap">
+  <h2>Why people leave gamified habit apps</h2>
+  <p class="doctrine">The rewards work for a while. Then keeping the game going becomes the job, and the habit gets lost under it.</p>
+  <p class="note" style="font-size:15px;color:#b9c7d0">HOLDFIRM gives you the place and the tools, and nothing else. The reasons are yours.</p>
+</div></section>
+<section><div class="wrap">
+  <h2>Questions</h2>
+  <div class="grid"><div class="cell"><h3>Can I use HOLDFIRM and Habitica together?</h3><p>Yes. Some people keep their to-do list in Habitica and use HOLDFIRM for the one commitment they want an honest record of.</p></div><div class="cell"><h3>Can I import my Habitica data?</h3><p>No. HOLDFIRM starts fresh with the commitment you declare.</p></div><div class="cell"><h3>Is HOLDFIRM free?</h3><p>Yes, for one active commitment with the full ledger, export and verify. Paid plans add unlimited commitments, the timing instruments and voice control.</p></div><div class="cell"><h3>Do I need an account?</h3><p>No. HOLDFIRM runs on your device. No sign-up, no cloud.</p></div></div>
+</div></section>
+
+<section><div class="wrap">
+  <p class="doctrine" style="color:var(--gold)">Hold firm. And when you cannot, begin again.</p>
+  <div class="cta"><a class="btn gold" href="https://colmacpulse.github.io/HOLDFIRM/" target="_blank" rel="noopener">Open HOLDFIRM free</a><a class="btn" href="/holdfirm.html">More about HOLDFIRM</a></div>
+</div></section>
+
+<footer><div class="wrap">
+  HOLDFIRM is a COLMACpulse tool from Range Art and Design LLC. &copy; 2026 Range Art and Design LLC<br>
+  <a href="https://colmacpulse.github.io/HOLDFIRM/privacy.html">Privacy</a> · <a href="https://colmacpulse.github.io/HOLDFIRM/terms.html">Terms</a> · <a href="https://colmacpulse.github.io/HOLDFIRM/refunds.html">Refunds</a> · <a href="mailto:hello@colmacpulse.com">hello@colmacpulse.com</a>
+</div></footer>
+<script>
+/* Affiliate links: holdfirm.html?ref=name. Kept 60 days on this device, last link wins.
+   Buy buttons carry it to Stripe as client_reference_id=aff_name; the app link carries ?ref=name. */
+(function(){
+  var K='hf_ref', DAYS=60, ref=null;
+  try{
+    var q=new URLSearchParams(location.search).get('ref');
+    q=q?q.toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,40):'';
+    if(q)localStorage.setItem(K,JSON.stringify({r:q,t:Date.now()}));
+    var v=JSON.parse(localStorage.getItem(K)||'null');
+    if(v&&v.r&&Date.now()-v.t<DAYS*864e5)ref=v.r;else localStorage.removeItem(K);
+  }catch(e){}
+  if(!ref)return;
+  document.querySelectorAll('a[href^="https://buy.stripe.com/"]').forEach(function(a){var u=new URL(a.href);u.searchParams.set('client_reference_id','aff_'+ref);a.href=u.toString();});
+  document.querySelectorAll('a[href^="https://colmacpulse.github.io/HOLDFIRM/"]').forEach(function(a){var u=new URL(a.href);if(u.pathname==='/HOLDFIRM/'){u.searchParams.set('ref',ref);a.href=u.toString();}});
+})();
+</script>
+</body>
+</html>
