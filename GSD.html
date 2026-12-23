@@ -85,7 +85,6 @@ button.quiet{background:transparent;color:var(--muted);font-weight:700}
 button.ico{display:inline-flex;flex-direction:column;align-items:center;gap:2px;padding:5px 6px;min-width:40px;background:transparent;color:var(--muted);border-color:transparent}
 button.ico .lbl{font-size:10px;line-height:1;letter-spacing:.02em}
 button.ico .ic{display:inline-flex;align-items:center;gap:2px}
-.task-icons{flex-wrap:wrap}
 .board-empty{color:var(--muted);font-size:14px;margin:6px 2px}
 .ask-wrap{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9999}
 .ask{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;max-width:460px;width:100%;color:var(--text)}
@@ -95,6 +94,7 @@ button.ico .ic{display:inline-flex;align-items:center;gap:2px}
 .ask .go{border-color:var(--hot);color:var(--hot)}
 .ask .go.danger{border-color:var(--red);color:var(--red)}
 @media(max-width:900px){.board{min-height:0}}
+@media(max-width:520px){.task-icons{gap:0}.task-icons .sp{display:none}button.ico{flex:1;min-width:0;padding:5px 1px}button.ico .lbl{font-size:9.5px}}
 button.ico:hover{color:var(--text);border-color:var(--hot)}
 button.ico[aria-pressed="true"]{color:var(--hot)}
 button.ico .n{font-size:12px;color:var(--hot)}
