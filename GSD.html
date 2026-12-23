@@ -111,7 +111,7 @@ button.clear-due{padding:1px 4px;background:transparent;border-color:transparent
   <div class="app-shell">
     <header class="topbar">
       <div>
-        <div class="eyebrow">v1.3.1</div>
+        <div class="eyebrow">v1.3.2</div>
         <h1>GSD</h1>
         <div class="subname">Get Shit Done</div>
       </div>
@@ -1716,7 +1716,7 @@ button.clear-due{padding:1px 4px;background:transparent;border-color:transparent
 
 </script>
   <script>
-const VERSION = '1.3.1';
+const VERSION = '1.3.2';
 const STORE_KEY = 'gsd_v1_1_tasks';
 const LEGACY_KEY = 'gsd_v1_tasks';
 const LANES_KEY = 'gsd_lanes';
@@ -1741,13 +1741,13 @@ document.getElementById('addBtn').addEventListener('click', () => addFromInput()
 document.getElementById('dailyReceiptBtn').addEventListener('click', () => dailyReceipt());
 document.getElementById('reminderBtn').addEventListener('click', () => reminder());
 document.getElementById('exportBtn').addEventListener('click', () => exportJSON());
-document.getElementById('clearDoneBtn').addEventListener('click', () => { const n=tasks.filter(t=>t.status==='done').length; if(!n) return output('Nothing done to clear.'); if(!confirm('Clear '+n+' done task(s)? Their receipts go with them. Back up first if you want the record.')) return; tasks = tasks.filter(t => t.status !== 'done'); save(); render(); output('Cleared '+n+' done task(s).'); });
+document.getElementById('clearDoneBtn').addEventListener('click', () => { const n=tasks.filter(t=>t.status==='done').length; if(!n) return output('Nothing done to clear.'); if(!confirm('Clear '+n+' done task(s) off the board? They stay counted on the receipt.')) return; const gone=tasks.filter(t=>t.status==='done').map(t=>({ completedAt:t.completedAt, category:t.category })); saveCleared(loadCleared().concat(gone)); tasks = tasks.filter(t => t.status !== 'done'); save(); render(); output('Cleared '+n+' done task(s).'); });
 document.getElementById('importBtn').addEventListener('click', () => document.getElementById('importFile').click());
 document.getElementById('importFile').addEventListener('change', e => { const f=e.target.files[0]; e.target.value=''; if(f) importJSON(f); });
 document.getElementById('lanesBtn').addEventListener('click', () => editLanes());
 function drawLanes(){ const cur=els.categorySelect.value; els.categorySelect.innerHTML=LANES.map(l=>'<option>'+escapeHtml(l)+'</option>').join(''); if(LANES.includes(cur)) els.categorySelect.value=cur; }
 function editLanes(){ const v=prompt('Your lanes, with commas. Anything you do: Work, Home, Craft, Goals, Personal, Band, Shop...', LANES.join(', ')); if(v==null) return; const L=v.split(',').map(x=>x.trim()).filter(Boolean); if(!L.length) return; LANES=[...new Set(L)]; try{ localStorage.setItem(LANES_KEY,JSON.stringify(LANES)); }catch(e){} drawLanes(); output('Lanes: '+LANES.join(', ')+'.'); }
-function importJSON(f){ const rd=new FileReader(); rd.onload=()=>{ try{ const d=JSON.parse(rd.result); const list=(Array.isArray(d)?d:d.tasks)||[]; const have=new Set(tasks.map(t=>t.id)); let n=0; list.map(normalizeTask).forEach(t=>{ if(!have.has(t.id)){ tasks.push(t); n++; } }); save(); render(); output('Imported '+n+' task(s). '+(list.length-n)+' already here.'); }catch(e){ output('That file is not a GSD export.'); } }; rd.readAsText(f); }
+function importJSON(f){ const rd=new FileReader(); rd.onload=()=>{ try{ const d=JSON.parse(rd.result); const list=(Array.isArray(d)?d:d.tasks)||[]; const have=new Set(tasks.map(t=>t.id)); let n=0; list.map(normalizeTask).forEach(t=>{ if(!have.has(t.id)){ tasks.push(t); n++; } }); if(Array.isArray(d.cleared)&&d.cleared.length){ const mine=loadCleared(), seen=new Set(mine.map(c=>c.completedAt+'|'+c.category)); saveCleared(mine.concat(d.cleared.filter(c=>c&&!seen.has(c.completedAt+'|'+c.category)))); } save(); render(); output('Imported '+n+' task(s). '+(list.length-n)+' already here.'); }catch(e){ output('That file is not a GSD export.'); } }; rd.readAsText(f); }
 
 function loadTasks(){
   try {
@@ -1779,6 +1779,10 @@ function normalizeTask(t){
   };
 }
 const HORIZONS=['today','week','month'], STATUSES=['open','working','done','killed'];
+/* v1.3.2: cleared done tasks are kept as a count (when and which lane) so the receipt still adds up */
+const CLEARED_KEY='gsd_v1_1_cleared';
+function loadCleared(){ try{ const c=JSON.parse(localStorage.getItem(CLEARED_KEY)||'[]'); return Array.isArray(c)?c:[]; }catch(e){ return []; } }
+function saveCleared(c){ try{ localStorage.setItem(CLEARED_KEY, JSON.stringify(c)); }catch(e){} }
 function save(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(tasks)); }catch(e){ output('This browser would not save. Tap Back up now so nothing is lost.'); } }
 function uid(){ return Math.random().toString(36).slice(2) + Date.now().toString(36); }
 function clampNum(n,min,max){ return Math.max(min, Math.min(max, Number(n) || 0)); }
@@ -1952,19 +1956,24 @@ function addFromInput(){
   /* v1.2.5: the box shows live words while the mic records. Add tasks then means stop and add, once. */
   if(window.GSDVoice && GSDVoice.isDictating && GSDVoice.isDictating()) return GSDVoice.stopDictation();
   const raw = els.taskInput.value.trim(); if(!raw) return;
-  const horizon = inferHorizon(raw, els.horizonSelect.value);
-  addItems(parseItemsRaw(raw), horizon, '', '');
+  /* v1.3.2: typed, a when in one task sets that task only. A lead ("stuff to do this week:") or a bare "this week," still sets the batch. */
+  const lead = String(raw).match(LEAD);
+  const bare = String(raw).split(/\n|,(?!\d)|;/).map(x=>x.trim()).find(x=>/^(?:today|tonight|this week|next week|this month|next month)[.!]?$/i.test(x));
+  const batch = (lead&&lead[1]) ? HWORD(lead[1]) : (bare ? HWORD(bare) : els.horizonSelect.value);
+  const items = parseItemsRaw(raw).map(i => Object.assign(i, { horizon: inferHorizon(i.raw||i.title, batch) }));
+  addItems(items, batch, '', '');
   els.taskInput.value='';
 }
 /* shared by typed capture and voice: items = [{ title, lowWords }] */
-function addItems(items, horizon, tbNote, how){
+function addItems(items, hz, tbNote, how){
   /* v1.2.4: no switches. Stakes above 0 turns severity on; a date is the deadline (TIMEBOUND). Both reset after the add. */
   const sev = clampNum(els.severityInput.value,0,5), severityEnabled = sev > 0;
   const dueAt = els.dueAtInput.value && !isNaN(new Date(els.dueAtInput.value)) ? new Date(els.dueAtInput.value).toISOString() : null;
   const timeboundEnabled = !!dueAt;
   const formI = clampNum(els.importanceInput.value,1,10), formU = clampNum(els.urgencyInput.value,1,10);
-  const ranked = [];
-  items.forEach(({ title, lowWords, raw }) => {
+  const ranked = [], item_h = [];
+  items.forEach(({ title, lowWords, raw, horizon: ih }) => {
+    let horizon = ih || hz;
     /* what you set under Rank it wins; otherwise the words you said rank it */
     const g = rankFromWords((raw || title) + ' ' + title, horizon);
     const heard = [];
@@ -1974,6 +1983,8 @@ function addItems(items, horizon, tbNote, how){
     const due = dueAt || (g.dueAt ? (heard.push(g.heard.find(x => /^(?:at|by) /.test(x))), g.dueAt) : null);
     const dueKind = dueAt ? 'by' : (g.dueAt ? g.dueKind : null);
     if (heard.length) ranked.push(title + ': ' + heard.join(' · '));
+    if (due) horizon = horizonForDue(due, horizon);   /* v1.3.2: a due date files the task where it belongs */
+    item_h.push(horizon);
     tasks.push({
       id: uid(), title, horizon, lowWords: lowWords || [], heard,
       category: inferCategory(title, els.categorySelect.value),
@@ -1985,9 +1996,13 @@ function addItems(items, horizon, tbNote, how){
   });
   if(items.length){ els.severityInput.value = 0; els.dueAtInput.value = ''; }
   save(); render();
-  output(items.length?`Captured ${items.length} item(s) into ${horizon.toUpperCase()}${how||''}:\n- ${items.map(i=>i.title).join('\n- ')}${ranked.length?'\n\nRanked from your words (change any card):\n- '+ranked.join('\n- '):''}${tbNote||''}`:'Nothing to capture in that.');
+  const HN={today:'TODAY',week:'THIS WEEK',month:'THIS MONTH'}, oneH=item_h.every(h=>h===item_h[0]);
+  output(items.length?`Captured ${items.length} item(s)${oneH?' into '+HN[item_h[0]]:''}${how||''}:\n- ${items.map((i,k)=>i.title+(oneH?'':' ('+HN[item_h[k]]+')')).join('\n- ')}${ranked.length?'\n\nRanked from your words (change any card):\n- '+ranked.join('\n- '):''}${tbNote||''}`:'Nothing to capture in that.');
 }
 
+/* v1.3.2: the due date picks the section: today or late is Today, the next 6 days This Week, later This Month */
+function horizonForDue(due, h){ const d=new Date(due); if(isNaN(d)) return h; const t0=new Date(); t0.setHours(0,0,0,0); const days=Math.floor((d - t0)/86400000); return days<1?'today':days<7?'week':'month'; }
+function promoteDue(){ let ch=false; tasks.forEach(t=>{ if(t.dueAt&&(t.status==='open'||t.status==='working')){ const nh=horizonForDue(t.dueAt,t.horizon); if(nh!==t.horizon&&(nh==='today'||(nh==='week'&&t.horizon==='month'))){ t.horizon=nh; ch=true; } } }); if(ch) save(); }
 function setStatus(id,status){ const t=tasks.find(x=>x.id===id); if(!t) return; t.status=status; t.completedAt=status==='done'?new Date().toISOString():null; save(); render(); }
 function move(id,horizon){ const t=tasks.find(x=>x.id===id); if(!t) return; t.horizon=horizon; save(); render(); }
 function delTask(id){ const t=tasks.find(x=>x.id===id); if(!t||!confirm('Delete "'+t.title+'"? Gone for good. (KILL keeps a record.)')) return; tasks=tasks.filter(t=>t.id!==id); save(); render(); }
@@ -2146,15 +2161,16 @@ function card(t){
 }
 function dailyReceipt(){
   const today = new Date().toDateString();
-  const opened=tasks.length;
-  const doneToday=tasks.filter(t=>t.status==='done'&&t.completedAt&&new Date(t.completedAt).toDateString()===today).length;
+  const cleared=loadCleared();
+  const opened=tasks.length+cleared.length;
+  const doneToday=tasks.filter(t=>t.status==='done'&&t.completedAt&&new Date(t.completedAt).toDateString()===today).length + cleared.filter(c=>c.completedAt&&new Date(c.completedAt).toDateString()===today).length;
   const killed=tasks.filter(t=>t.status==='killed').length;
   const active=tasks.filter(t=>!['done','killed'].includes(t.status));
   const timebound=active.filter(t=>t.timeboundEnabled).length;
   const severe=active.filter(t=>t.severityEnabled && t.severity >= 4).length;
-  const byCat = {}; tasks.forEach(t=>{ if(t.status==='done') byCat[t.category]=(byCat[t.category]||0)+1; });
+  const byCat = {}; tasks.forEach(t=>{ if(t.status==='done') byCat[t.category]=(byCat[t.category]||0)+1; }); cleared.forEach(c=>{ byCat[c.category]=(byCat[c.category]||0)+1; });
   const top = ordered()[0];   /* same pick as Top task and WORK IT */
-  output(`TODAY'S RECEIPT\n\nOPENED TOTAL: ${opened}\nCOMPLETED TODAY: ${doneToday}\nKILLED: ${killed}\nOPEN: ${active.length}\nOPEN WITH A DEADLINE: ${timebound}\nOPEN WITH HIGH STAKES (4-5): ${severe}\nCOMPLETION RATE: ${(opened-killed)?Math.round((tasks.filter(t=>t.status==='done').length/(opened-killed))*100):0}% (killed tasks don't count against you)\n\nTOP TASK\n${top ? `${top.title}\n${top.category}${top.timeboundEnabled?' • '+dueLabel(top):''}${whyUp(top).length?'\nFirst because: '+whyUp(top).join(' · '):''}` : 'None.'}\n\nDONE BY LANE (all time)\n${Object.entries(byCat).map(([k,v])=>`${k}: ${v}`).join('\n') || 'None yet.'}`);
+  output(`TODAY'S RECEIPT\n\nOPENED TOTAL: ${opened}\nCOMPLETED TODAY: ${doneToday}\nKILLED: ${killed}\nOPEN: ${active.length}\nOPEN WITH A DEADLINE: ${timebound}\nOPEN WITH HIGH STAKES (4-5): ${severe}\nCOMPLETION RATE: ${(opened-killed)?Math.round(((tasks.filter(t=>t.status==='done').length+cleared.length)/(opened-killed))*100):0}% (killed tasks don't count against you)\n\nTOP TASK\n${top ? `${top.title}\n${top.category}${top.timeboundEnabled?' • '+dueLabel(top):''}${whyUp(top).length?'\nFirst because: '+whyUp(top).join(' · '):''}` : 'None.'}\n\nDONE BY LANE (all time)\n${Object.entries(byCat).map(([k,v])=>`${k}: ${v}`).join('\n') || 'None yet.'}`);
 }
 function reminder(){
   const active=ordered();
@@ -2162,15 +2178,15 @@ function reminder(){
   const top=active[0], why=whyUp(top);
   output(`TOP TASK\n\n${top.title}\nLane: ${top.category}\n${why.length?'First because: '+why.join(' · '):'First because: nothing else is ahead of it.'}\n${active.length} task(s) open.${top.timeboundEnabled?'\n'+dueLabel(top):''}\n\nThis needs to get done.`);
 }
-function exportJSON(){ const blob=new Blob([JSON.stringify({ app:'GSD', version:VERSION, exportedAt:new Date().toISOString(), tasks },null,2)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='GSD_export_'+new Date().toISOString().slice(0,10)+'.json'; a.click(); URL.revokeObjectURL(a.href); }
+function exportJSON(){ const blob=new Blob([JSON.stringify({ app:'GSD', version:VERSION, exportedAt:new Date().toISOString(), tasks, cleared:loadCleared() },null,2)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='GSD_export_'+new Date().toISOString().slice(0,10)+'.json'; a.click(); URL.revokeObjectURL(a.href); }
 function output(text){ els.output.textContent=text; }
 function titleHtml(t){ const low=new Set(t.lowWords||[]); return String(t.title).split(' ').map((w,i)=>low.has(i)?`<u class="low">${escapeHtml(w)}</u>`:escapeHtml(w)).join(' '); }
 function escapeHtml(str){ return String(str).replace(/[&<>'"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c])); }
 
-tasks = loadTasks();
+tasks = loadTasks(); promoteDue();
 drawLanes(); render();
 /* age and deadline pressure move with the clock: redraw every minute */
-setInterval(() => { if(!document.hidden) render(); }, 60000);
+setInterval(() => { if(!document.hidden){ promoteDue(); render(); } }, 60000);
 /* v1.3.0: alerts and timers check every second (they need the page open; GSD is one offline file with no background service) */
 setInterval(tick, 1000); tick();
 
